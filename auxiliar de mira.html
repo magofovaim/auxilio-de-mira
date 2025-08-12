@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Painel — HeadTrick (cópia)</title>
+<style>
+  /* --- Fonte e reset simples --- */
+  :root{
+    --bg-page: #1a0033;           /* fundo geral que aparece no seu print */
+    --panel-top: linear-gradient(180deg,#7b3ce6 0%, #5a24c9 100%);
+    --panel-card: #120025;        /* tom escuro atrás do card */
+    --accent: #a86cff;            /* tom mais claro do degradê */
+    --white: #ffffff;
+    --muted: rgba(255,255,255,0.72);
+    --glass: rgba(255,255,255,0.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background: var(--bg-page);
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    color:var(--muted);
+  }
+
+  /* --- container do painel --- */
+  .wrap{
+    width:360px;                /* mesma largura típica do print */
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.02);
+    background: linear-gradient(180deg,#0b0020 0%, #15002b 100%); /* base escura */
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  /* --- topo roxo degradê com título e usuário --- */
+  .top {
+    background: var(--panel-top);
+    padding:18px 18px 14px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .title {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    color:var(--white);
+  }
+  .title .name {
+    font-weight:800;
+    letter-spacing:0.6px;
+    font-size:16px;
+  }
+  .title .badge {
+    font-size:12px;
+    background: rgba(255,255,255,0.12);
+    color:var(--white);
+    padding:6px 9px;
+    border-radius:999px;
+    font-weight:700;
+  }
+  .subtitle {
+    color:rgba(255,255,255,0.85);
+    font-size:12px;
+    opacity:0.95;
+  }
+
+  /* --- abas --- */
+  .tabs {
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+  }
+  .tab {
+    flex:1;
+    padding:8px 6px;
+    font-weight:700;
+    font-size:13px;
+    text-align:center;
+    border-radius:10px;
+    cursor:pointer;
+    color:rgba(255,255,255,0.9);
+    background: transparent;
+    transition:all 180ms ease;
+    border:1px solid rgba(255,255,255,0.04);
+    user-select:none;
+  }
+  .tab.active{
+    background: linear-gradient(90deg,#a86cff,#7b3ce6);
+    box-shadow: 0 6px 18px rgba(120,60,190,0.28), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  /* --- corpo do card (conteúdo) --- */
+  .card {
+    padding:18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+  }
+
+  /* option row */
+  .row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 8px;
+    border-radius:10px;
+    margin-bottom:10px;
+    background: var(--glass);
+  }
+  .row .left {
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .icon-box{
+    width:36px;height:36px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;
+    background: rgba(255,255,255,0.06);
+  }
+  .icon-box svg{width:18px;height:18px;fill:var(--white);opacity:1}
+
+  .label {
+    font-weight:800;
+    color:var(--white);
+    font-size:14px;
+    letter-spacing:0.2px;
+  }
+  .sub {
+    font-weight:600;
+    color:rgba(255,255,255,0.65);
+    font-size:12px;
+  }
+
+  /* custom flat switch */
+  .switch {
+    width:48px;height:28px;border-radius:999px;padding:4px;
+    background: rgba(255,255,255,0.12);
+    display:flex;align-items:center;
+    position:relative;
+    transition:background 160ms;
+  }
+  .knob {
+    width:20px;height:20px;border-radius:50%;
+    background:#fff;
+    transform:translateX(0);
+    transition: transform 160ms cubic-bezier(.2,.9,.3,1);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .switch.on{
+    background: linear-gradient(90deg,#ffd7ff,#fff0ff);
+  }
+  .switch.on .knob {
+    transform:translateX(20px);
+    background:var(--white);
+  }
+
+  /* precision area */
+  .precision {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:6px 0 12px 0;
+  }
+  .precision input[type="range"]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:6px;
+    border-radius:6px;
+    background: linear-gradient(90deg,#6a3ce4 0%, #c092ff 100%);
+    outline:none;
+  }
+  .precision input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;height:18px;width:18px;border-radius:50%;
+    background:white;border:3px solid rgba(255,255,255,0.12);
+    box-shadow:0 4px 10px rgba(0,0,0,0.45);
+  }
+  .precision .val {
+    min-width:44px;
+    text-align:right;
+    font-weight:900;
+    color:var(--white);
+    font-size:14px;
+  }
+
+  /* button groups Ao Atirar / Ao Olhar */
+  .segmented {
+    display:flex;
+    gap:8px;
+    margin-top:6px;
+  }
+  .segmented button {
+    flex:1;padding:10px;border-radius:10px;border:none;cursor:pointer;
+    background: rgba(255,255,255,0.03);
+    color:var(--white);
+    font-weight:800;
+  }
+  .segmented button.active{
+    background: linear-gradient(90deg,#a86cff,#7b3ce6);
+    box-shadow: 0 8px 20px rgba(120,40,200,0.18);
+  }
+
+  /* inject button */
+  .inject {
+    margin-top:14px;
+    width:100%;
+    padding:12px;border-radius:12px;border:none;
+    background: linear-gradient(90deg,#a86cff,#7b3ce6);
+    color:var(--white);
+    font-weight:900;
+    font-size:15px;
+    cursor:pointer;
+    box-shadow: 0 10px 28px rgba(120,40,200,0.22);
+  }
+
+  /* info tab */
+  .info-line { padding:10px 12px;border-radius:10px;background:var(--glass);margin-bottom:10px;font-weight:700;color:var(--white) }
+
+  /* small responsive */
+  @media (max-width:420px){
+    .wrap{width:94%}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap" role="application" aria-label="Painel HeadTrick">
+  <!-- Top roxo similar ao print -->
+  <div class="top">
+    <div class="title">
+      <div class="name">HEADTRICK PANEL</div>
+      <div class="badge">CLIENTE</div>
+    </div>
+    <div class="subtitle">Advanced Gaming Assistant • v2.0</div>
+
+    <div class="tabs" role="tablist">
+      <div class="tab active" data-tab="tab-aim" role="tab" aria-selected="true">Aimbot</div>
+      <div class="tab" data-tab="tab-ht" role="tab">HeadTrick</div>
+      <div class="tab" data-tab="tab-info" role="tab">Info</div>
+    </div>
+  </div>
+
+  <!-- Card content -->
+  <div class="card">
+    <!-- Aimbot tab -->
+    <div id="tab-aim" class="pane" role="tabpanel">
+      <!-- linha 1: auxílio -->
+      <div class="row">
+        <div class="left">
+          <div class="icon-box" aria-hidden="true">
+            <!-- alvo/assist icon branco -->
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a4 4 0 110 8 4 4 0 010-8zm0-6v2a9.99 9.99 0 100 20 9.99 9.99 0 000-20V2z" /></svg>
+          </div>
+          <div>
+            <div class="label">Ativar Auxílio</div>
+            <div class="sub">Assist automatico de mira</div>
+          </div>
+        </div>
+        <div class="switch" id="sw-aux" role="switch" aria-checked="false" tabindex="0">
+          <div class="knob"></div>
+        </div>
+      </div>
+
+      <!-- linha 2: precisão -->
+      <div class="row">
+        <div class="left">
+          <div class="icon-box">
+            <!-- raio icon -->
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>
+          </div>
+          <div>
+            <div class="label">Ativar Precisão</div>
+            <div class="sub">Melhora o tracking</div>
+          </div>
+        </div>
+        <div class="switch" id="sw-prec" role="switch" aria-checked="false" tabindex="0">
+          <div class="knob"></div>
+        </div>
+      </div>
+
+      <!-- precision slider -->
+      <div class="precision" aria-hidden="false">
+        <input id="rng-prec" type="range" min="0" max="100" value="50" />
+        <div class="val" id="val-prec">50</div>
+      </div>
+
+      <!-- linha 3: head assist -->
+      <div class="row">
+        <div class="left">
+          <div class="icon-box">
+            <!-- head icon -->
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 12a3 3 0 100-6 3 3 0 000 6zm-9 9c0-3.866 4.477-7 9-7s9 3.134 9 7H3z"/></svg>
+          </div>
+          <div>
+            <div class="label">Auxílio Head</div>
+            <div class="sub">Foco em headshots</div>
+          </div>
+        </div>
+        <div class="switch" id="sw-head" role="switch" aria-checked="false" tabindex="0">
+          <div class="knob"></div>
+        </div>
+      </div>
+
+      <!-- linha 4: recoil -->
+      <div class="row">
+        <div class="left">
+          <div class="icon-box">
+            <!-- recoil icon box -->
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2 12l10 6 10-6-10-6z"/></svg>
+          </div>
+          <div>
+            <div class="label">Auxílio Recoil</div>
+            <div class="sub">Compensa recuo automaticamente</div>
+          </div>
+        </div>
+        <div class="switch" id="sw-recoil" role="switch" aria-checked="false" tabindex="0">
+          <div class="knob"></div>
+        </div>
+      </div>
+
+      <!-- segmented buttons Ao Atirar / Ao Olhar -->
+      <div style="margin-top:8px">
+        <div class="label" style="margin-bottom:8px;">Tipo de Aimbot</div>
+        <div class="segmented" role="tablist" aria-label="Tipo de aimbot">
+          <button id="btn-shoot" class="active" aria-pressed="true">Ao Atirar</button>
+          <button id="btn-look" aria-pressed="false">Ao Olhar</button>
+        </div>
+      </div>
+
+      <!-- inject button -->
+      <button class="inject" id="injectBtn">🚀 Injetar HeadTrick no Jogo</button>
+    </div>
+
+    <!-- HeadTrick tab -->
+    <div id="tab-ht" class="pane" style="display:none">
+      <div class="row">
+        <div class="left">
+          <div class="icon-box">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>
+          </div>
+          <div>
+            <div class="label">HeadTrick Mode</div>
+            <div class="sub">Configurações específicas</div>
+          </div>
+        </div>
+        <div class="switch" id="sw-ht" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+      </div>
+
+      <div class="info-line">Velocidade: <strong>Normal</strong></div>
+      <div class="info-line">Precisão extra: <strong>+15%</strong></div>
+      <button class="inject" id="injectHT">Injetar HeadTrick</button>
+    </div>
+
+    <!-- Info tab -->
+    <div id="tab-info" class="pane" style="display:none">
+      <div class="info-line">Usuário: <strong>CLIENTE</strong></div>
+      <div class="info-line">Versão: <strong>2.0</strong></div>
+      <div class="info-line">Plataforma: <strong>iPhone / Web</strong></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /* --- Tabs behavior (cópia fiel do visual) --- */
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      // mostrar pane correspondente
+      const id = tab.dataset.tab;
+      document.querySelectorAll('.pane').forEach(p=>p.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+    });
+  });
+
+  /* --- Switch toggles (flat style) --- */
+  function toggleSwitch(el, enable){
+    if(enable) {
+      el.classList.add('on');
+      el.setAttribute('aria-checked','true');
+    } else {
+      el.classList.remove('on');
+      el.setAttribute('aria-checked','false');
+    }
+  }
+  document.querySelectorAll('.switch').forEach(sw=>{
+    sw.addEventListener('click', ()=> toggleSwitch(sw, !sw.classList.contains('on')));
+    // keyboard support (space/enter)
+    sw.addEventListener('keydown', (e)=>{
+      if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); toggleSwitch(sw, !sw.classList.contains('on'));}
+    });
+  });
+
+  /* --- Precision range sync --- */
+  const rng = document.getElementById('rng-prec');
+  const val = document.getElementById('val-prec');
+  rng.addEventListener('input', ()=> val.textContent = rng.value);
+
+  /* --- segmented buttons --- */
+  const btnShoot = document.getElementById('btn-shoot');
+  const btnLook  = document.getElementById('btn-look');
+  btnShoot.addEventListener('click', ()=>{
+    btnShoot.classList.add('active'); btnLook.classList.remove('active');
+    btnShoot.setAttribute('aria-pressed','true'); btnLook.setAttribute('aria-pressed','false');
+  });
+  btnLook.addEventListener('click', ()=>{
+    btnLook.classList.add('active'); btnShoot.classList.remove('active');
+    btnLook.setAttribute('aria-pressed','true'); btnShoot.setAttribute('aria-pressed','false');
+  });
+
+  /* --- inject button animation --- */
+  const injectBtn = document.getElementById('injectBtn');
+  injectBtn.addEventListener('click', ()=>{
+    injectBtn.disabled = true;
+    const prev = injectBtn.textContent;
+    injectBtn.textContent = 'INJETANDO...';
+    setTimeout(()=>{ injectBtn.textContent = 'INJETADO ✓'; }, 1600);
+    setTimeout(()=>{ injectBtn.textContent = prev; injectBtn.disabled = false; }, 3200);
+  });
+
+  // HeadTrick inject (separado)
+  const injectHT = document.getElementById('injectHT');
+  if(injectHT){
+    injectHT.addEventListener('click', ()=>{
+      injectHT.disabled = true;
+      const prev = injectHT.textContent;
+      injectHT.textContent = 'INJETANDO...';
+      setTimeout(()=>{ injectHT.textContent = 'INJETADO ✓'; }, 1400);
+      setTimeout(()=>{ injectHT.textContent = prev; injectHT.disabled = false; }, 2800);
+    });
+  }
+
+  /* Accessibility: focus outlines for keyboard users */
+  document.addEventListener('keyup', (e)=>{
+    if(e.key === 'Tab'){
+      document.body.classList.add('show-focus');
+    }
+  });
+</script>
+</body>
+</html>
